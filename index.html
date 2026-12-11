@@ -51,6 +51,12 @@ h3{font-size:18px;margin-bottom:12px}
 .tag{border-radius:20px;padding:3px 12px;font-size:13px;font-weight:800;background:#dcf5e3;color:#0b6b2c}
 .tag.k{background:#e0efff;color:#1b57b8}.tag.p{background:#f0e1ff;color:#6b21a8}.tag.x{background:#ffe3e8;color:#9f1239}
 .motiv{border-radius:20px;background:linear-gradient(135deg,#dff0ff,#fff3d6);padding:22px;font-size:26px;font-weight:800;font-style:italic;color:var(--navy);display:flex;align-items:center;justify-content:space-between}
+/* keterangan */
+.kets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kb{border:3px solid transparent;border-radius:14px;padding:12px;text-align:left;cursor:pointer;font-weight:800;background:#eef2fb;color:var(--ink)}
+.kb b{display:block;font-size:28px;line-height:1.1}.kb:focus-visible{outline:3px solid #9cc1ff}
+.kb.on{border-color:var(--ink)}.kb[data-s=Izin]{background:#fff1c9}.kb[data-s=Sakit]{background:#ffe0d1}.kb[data-s=Alpa]{background:#ffd9df}.kb[data-s=Belum]{background:#e5ecfa}
+@media(max-width:900px){.kets{grid-template-columns:1fr 1fr}}
 /* tables & forms */
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #e8eef9}th{color:var(--mut)}
 .tw{overflow-x:auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row .in{width:auto;margin:0;flex:1;min-width:130px}
@@ -102,6 +108,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
     <div class="st" style="background:#e1f6e6"><div class="ic" style="background:var(--ok)">✔</div><div><b id="s2">0</b><span>Hadir Hari Ini</span></div></div>
     <div class="st" style="background:#ffe6eb"><div class="ic" style="background:var(--bad)">✖</div><div><b id="s3">0</b><span>Tidak Hadir</span></div></div>
     <div class="st" style="background:#f1e6ff"><div class="ic" style="background:var(--vio)">📅</div><div><b id="s4">0%</b><span>Tingkat Kehadiran</span></div></div>
+   </div>
+   <div class="card" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">📋 Keterangan Kehadiran</h3><input class="in" type="date" id="kd" onchange="ket()" style="flex:0 0 auto" aria-label="Tanggal"></div>
+    <div class="kets">
+     <button class="kb" data-s="Izin" onclick="ket('Izin')"><b>0</b>Izin</button>
+     <button class="kb" data-s="Sakit" onclick="ket('Sakit')"><b>0</b>Sakit</button>
+     <button class="kb" data-s="Alpa" onclick="ket('Alpa')"><b>0</b>Alpa</button>
+     <button class="kb" data-s="Belum" onclick="ket('Belum')"><b>0</b>Belum absen</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>NISN</th></tr></thead><tbody id="kl"></tbody></table></div>
    </div>
    <div class="g2">
     <div class="card"><h3>📊 Grafik Kehadiran <small style="color:var(--mut)">(7 hari terakhir)</small></h3><svg id="chart" viewBox="0 0 640 250" style="width:100%"></svg></div>
@@ -173,7 +189,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
 <div id="print"></div>
 
 <script>
-const API='https://script.google.com/macros/s/AKfycbyy7pfPC283mfSUQE74ul2vg43G_NpYnjsAjBIMhoC_ijee1r7pO5bsj_VbzZZ49Ch2/exec'; // URL Web App Apps Script (berakhiran /exec)
+const API='https://script.google.com/macros/s/AKfycby_jwwHxmGtTrDMsv0FGjig05nRC6rvv1mNXwPu1ETuwEuYxPfD6FRiz6Fkg4a2vqC-/exec'; // URL Web App Apps Script (berakhiran /exec)
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let tok=localStorage.getItem('tok'),D={siswa:[],absensi:[]},scanner=null,mode='masuk',last='',lastT=0;
 const tz={timeZone:'Asia/Jakarta'};
@@ -193,7 +209,14 @@ function logout(){localStorage.removeItem('tok');tok=null;stopScan();$('#app').c
 async function start(){
  $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=localStorage.getItem('nama')||'';
  await load()}
-async function load(){const j=await api('data');if(j.ok){D=j;render()}}
+async function load(){const j=await api('data');if(j.ok){D=j;render();ket()}}
+let kSel='Izin';
+function ket(s){if(s)kSel=s;if(!$('#kd').value)$('#kd').value=today();
+ const rows=D.absensi.filter(r=>r[0]===$('#kd').value),ada=new Set(rows.map(r=>r[1]));
+ const L={Izin:rows.filter(r=>r[6]==='Izin').map(r=>[r[2],r[3],r[1]]),Sakit:rows.filter(r=>r[6]==='Sakit').map(r=>[r[2],r[3],r[1]]),
+  Alpa:rows.filter(r=>r[6]==='Alpa').map(r=>[r[2],r[3],r[1]]),Belum:D.siswa.filter(x=>!ada.has(x[0])).map(x=>[x[1],x[2],x[0]])};
+ $$('.kb').forEach(b=>{b.querySelector('b').textContent=L[b.dataset.s].length;b.classList.toggle('on',b.dataset.s===kSel)});
+ $('#kl').innerHTML=L[kSel].map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mut)">Tidak ada siswa pada kategori ini.</td></tr>'}
 setInterval(()=>{const n=new Date();$('#tgl').textContent='📅 '+n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',...tz});$('#jam').textContent='🕒 '+n.toLocaleTimeString('id-ID',{...tz,hour12:false}).replace(/\./g,':')},1000);
 
 /* navigasi */
