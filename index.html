@@ -57,12 +57,15 @@ h3{font-size:18px;margin-bottom:12px}
 .act{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:9px 0;font-weight:700}
 .tag{border-radius:20px;padding:3px 12px;font-size:13px;font-weight:800;background:#dcf5e3;color:#0b6b2c}
 .tag.k{background:#e0efff;color:#1b57b8}.tag.p{background:#f0e1ff;color:#6b21a8}.tag.x{background:#ffe3e8;color:#9f1239}
+.actg{display:grid;grid-template-columns:1fr 1fr;gap:20px}.ah{font-size:15px;padding:8px 12px;border-radius:10px;margin-bottom:6px}.ah.m{background:#dcf5e3;color:#0b6b2c}.ah.p{background:#f0e1ff;color:#6b21a8}
+.ar{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;font-weight:700;border-bottom:1px solid #eef2fb}.ar:last-child{border-bottom:0}.ar .jm{color:var(--mut)}.ae{color:var(--mut);font-size:14px;padding:8px 0}
+@media(max-width:600px){.actg{grid-template-columns:1fr}}
 .motiv{border-radius:20px;background:linear-gradient(135deg,#dff0ff,#fff3d6);padding:22px;font-size:26px;font-weight:800;font-style:italic;color:var(--navy);display:flex;align-items:center;justify-content:space-between}
 /* tables & forms */
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #e8eef9}th{color:var(--mut)}
 .tw{overflow-x:auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row .in{width:auto;margin:0;flex:1;min-width:130px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-#reader{max-width:420px;border-radius:16px;overflow:hidden;margin:0 auto}
+.reader{max-width:420px;border-radius:16px;overflow:hidden;margin:0 auto}
 .res{max-width:420px;margin:14px auto 0;border-radius:14px;padding:14px;font-weight:800;text-align:center;font-size:17px}
 .res.ok{background:#dcf5e3;color:#0b6b2c}.res.no{background:#ffe3e8;color:#9f1239}
 #cards,#print{display:none}
@@ -91,7 +94,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
   <h2>SDN<br>KUBANG APU</h2><small>Belajar • Berprestasi • Berakhlak Mulia</small>
   <nav>
    <button data-p="dash" class="on"><img class="lg ni" alt=""> Dashboard</button>
-   <button data-p="absen">✅ Absensi</button>
+   <button data-p="masuk">📥 Absen Masuk</button>
+   <button data-p="pulang">📤 Absen Pulang</button>
    <button data-p="siswa">👥 Data Siswa</button>
    <button data-p="lap">📄 Laporan</button>
    <button data-p="rekap">📈 Rekap</button>
@@ -113,36 +117,52 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
    <div class="g2">
     <div class="card"><h3>📊 Grafik Kehadiran <small style="color:var(--mut)">(hari ini)</small></h3><div class="pie"><svg id="chart" viewBox="0 0 200 200" role="img" aria-label="Diagram kehadiran hari ini"></svg><div id="leg"></div></div></div>
     <div class="card"><h3>⚡ Aksi Cepat</h3><div class="qa">
-     <button style="background:#3b82f6" onclick="go('absen','masuk')"><span>⬚</span>Scan QR<br>Absen Masuk</button>
-     <button style="background:var(--ok)" onclick="go('absen','pulang')"><span>⬚</span>Scan QR<br>Absen Pulang</button>
+     <button style="background:#3b82f6" onclick="go('masuk')"><span>⬚</span>Scan QR<br>Absen Masuk</button>
+     <button style="background:var(--ok)" onclick="go('pulang')"><span>⬚</span>Scan QR<br>Absen Pulang</button>
      <button style="background:var(--org)" onclick="go('siswa')"><span>👥</span>Kelola Data<br>Siswa</button>
      <button style="background:var(--vio)" onclick="go('lap')"><span>📄</span>Lihat Laporan</button>
     </div></div>
    </div>
    <div class="g2">
-    <div class="card"><h3>🕒 Aktivitas Terbaru</h3><div id="act"></div></div>
+    <div class="card"><h3>🕒 Aktivitas Terbaru</h3><div class="actg"><div><h4 class="ah m">📥 Absen Masuk</h4><div id="act-masuk"></div></div><div><h4 class="ah p">📤 Absen Pulang</h4><div id="act-pulang"></div></div></div></div>
     <div class="motiv"><div>Terus Semangat<br>Menuntut Ilmu</div><span style="font-size:60px">📚</span></div>
    </div>
   </section>
 
-  <section id="p-absen" class="hide card">
-   <h3>Absensi</h3>
+  <section id="p-masuk" class="hide card">
+   <h3>📥 Absen Masuk</h3>
    <div class="tabs">
-    <button class="btn" data-m="masuk">Scan Absen Masuk</button>
-    <button class="btn g" data-m="pulang">Scan Absen Pulang</button>
-    <button class="btn o" data-m="manual">Input Manual</button>
+    <button class="btn" data-t="masuk" data-m="scan">Scan QR</button>
+    <button class="btn o" data-t="masuk" data-m="manual">Input Manual</button>
    </div>
-   <div id="scan"><div id="reader"></div></div>
-   <div id="manual" class="hide">
+   <div id="scan-masuk"><div id="reader-masuk" class="reader"></div></div>
+   <div id="manual-masuk" class="hide">
     <div class="row">
-     <select class="in" id="mn"></select>
-     <select class="in" id="mt"><option value="masuk">Absen Masuk</option><option value="pulang">Absen Pulang</option></select>
-     <select class="in" id="ms"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select>
-     <button class="btn" onclick="manual()">Simpan</button>
+     <select class="in" id="mn-masuk"></select><select class="in" id="ms-masuk"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select>
+     <button class="btn" onclick="manual('masuk')">Simpan</button>
     </div>
-    <small style="color:var(--mut)">Status selain Hadir hanya berlaku untuk absen masuk.</small>
    </div>
-   <div id="res"></div>
+   <div id="res-masuk"></div>
+   <h3 style="margin-top:20px">Daftar Masuk Hari Ini <small id="cnt-masuk" style="color:var(--mut)"></small></h3>
+   <div class="tw"><table><thead><tr><th>Jam</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Metode</th></tr></thead><tbody id="ls-masuk"></tbody></table></div>
+  </section>
+
+  <section id="p-pulang" class="hide card">
+   <h3>📤 Absen Pulang</h3>
+   <div class="tabs">
+    <button class="btn g" data-t="pulang" data-m="scan">Scan QR</button>
+    <button class="btn o" data-t="pulang" data-m="manual">Input Manual</button>
+   </div>
+   <div id="scan-pulang"><div id="reader-pulang" class="reader"></div></div>
+   <div id="manual-pulang" class="hide">
+    <div class="row">
+     <select class="in" id="mn-pulang"></select>
+     <button class="btn" onclick="manual('pulang')">Simpan</button>
+    </div>
+   </div>
+   <div id="res-pulang"></div>
+   <h3 style="margin-top:20px">Daftar Pulang Hari Ini <small id="cnt-pulang" style="color:var(--mut)"></small></h3>
+   <div class="tw"><table><thead><tr><th>Jam</th><th>Nama</th><th>Kelas</th><th>Metode</th></tr></thead><tbody id="ls-pulang"></tbody></table></div>
   </section>
 
   <section id="p-siswa" class="hide card">
@@ -207,9 +227,9 @@ setInterval(()=>{const n=new Date();$('#tgl').textContent='📅 '+n.toLocaleDate
 
 /* navigasi */
 function go(p,m){$$('section').forEach(s=>s.classList.toggle('hide',s.id!=='p-'+p));$$('nav button[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
- stopScan();if(p==='absen')setMode(m||'masuk');if(p==='lap')laporan();if(p==='rekap')rinit();if(p==='dash')load()}
+ stopScan();if(p==='masuk'||p==='pulang')setMode(p,'scan');if(p==='lap')laporan();if(p==='rekap')rinit();if(p==='dash')load()}
 $$('nav button[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
-$$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.t,b.dataset.m));
 
 /* dashboard */
 const hadir=(rows)=>rows.filter(r=>r[6]==='Hadir').length;
@@ -224,27 +244,34 @@ function render(){
  g+=`<text x="100" y="106" text-anchor="middle" font-size="26" font-weight="800" fill="#14224a">${tot?Math.round(h/tot*100):0}%</text><text x="100" y="124" text-anchor="middle" font-size="11" fill="#64748b">hadir</text>`;
  $('#chart').innerHTML=g;
  $('#leg').innerHTML='<div class="lgd">'+seg.map(x=>`<div><i style="background:${x[2]}"></i>${x[0]}<b>${x[1]}</b></div>`).join('')+'</div>';
- // aktivitas
- const ev=[];tr.forEach(r=>{if(r[4])ev.push([r[4],r[2],r[3],'Absen Masuk','']);if(r[5])ev.push([r[5],r[2],r[3],'Absen Pulang','p']);if(r[6]!=='Hadir')ev.push(['--:--',r[2],r[3],r[6],'x'])});
- ev.sort((a,b)=>b[0].localeCompare(a[0]));
- $('#act').innerHTML=ev.slice(0,5).map(e=>`<div class="act"><span>${e[1]}</span><span class="tag k">Kelas ${e[2]}</span><span class="tag ${e[4]}">${e[3]}</span><span style="color:var(--mut)">${e[0].slice(0,5)}</span></div>`).join('')||'<p style="color:var(--mut)">Belum ada aktivitas hari ini. Mulai dengan scan QR siswa.</p>';
+ // aktivitas (masuk & pulang dipisah)
+ const sa={Izin:'k',Sakit:'p',Alpa:'x'};
+ const am=tr.filter(r=>r[4]||r[6]!=='Hadir').sort((x,y)=>(y[4]||'').localeCompare(x[4]||'')).slice(0,5);
+ const ap=tr.filter(r=>r[5]).sort((x,y)=>y[5].localeCompare(x[5])).slice(0,5);
+ $('#act-masuk').innerHTML=am.map(r=>`<div class="ar"><span>${r[2]}</span><span class="tag k">Kelas ${r[3]}</span>${r[6]==='Hadir'?`<span class="jm">${r[4].slice(0,5)}</span>`:`<span class="tag ${sa[r[6]]||''}">${r[6]}</span>`}</div>`).join('')||'<p class="ae">Belum ada yang absen masuk.</p>';
+ $('#act-pulang').innerHTML=ap.map(r=>`<div class="ar"><span>${r[2]}</span><span class="tag k">Kelas ${r[3]}</span><span class="jm">${r[5].slice(0,5)}</span></div>`).join('')||'<p class="ae">Belum ada yang absen pulang.</p>';
  // siswa
  $('#tb').innerHTML=D.siswa.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td><button class="btn w" onclick="cetak('${s[0]}')">QR</button> <button class="btn r" onclick="hapus('${s[0]}')">Hapus</button></td></tr>`).join('');
- $('#mn').innerHTML=D.siswa.map(s=>`<option value="${s[0]}">${s[1]} (${s[2]})</option>`).join('');
+ const op=D.siswa.map(s=>`<option value="${s[0]}">${s[1]} (${s[2]})</option>`).join('');$('#mn-masuk').innerHTML=$('#mn-pulang').innerHTML=op;
+ const sm=tr.filter(r=>r[4]||r[6]!=='Hadir').sort((a,b)=>(b[4]||'').localeCompare(a[4]||'')),sp=tr.filter(r=>r[5]).sort((a,b)=>b[5].localeCompare(a[5]));
+ $('#cnt-masuk').textContent='('+sm.length+' siswa)';$('#cnt-pulang').textContent='('+sp.length+' siswa)';
+ const sc={Hadir:'',Izin:'k',Sakit:'p',Alpa:'x'};
+ $('#ls-masuk').innerHTML=sm.map(r=>`<tr><td>${(r[4]||'--:--').slice(0,5)}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="tag ${sc[r[6]]||''}">${r[6]}</span></td><td>${r[7]||''}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada siswa yang absen masuk hari ini.</td></tr>';
+ $('#ls-pulang').innerHTML=sp.map(r=>`<tr><td>${r[5].slice(0,5)}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[7]||''}</td></tr>`).join('')||'<tr><td colspan="4">Belum ada siswa yang absen pulang hari ini.</td></tr>';
 }
 
 /* scan QR */
-function setMode(m){mode=m;stopScan();
- $$('.tabs button').forEach(b=>b.style.outline=b.dataset.m===m?'3px solid #14224a':'none');
- $('#scan').classList.toggle('hide',m==='manual');$('#manual').classList.toggle('hide',m!=='manual');$('#res').innerHTML='';
- if(m!=='manual'){scanner=new Html5Qrcode('reader');
-  scanner.start({facingMode:'environment'},{fps:10,qrbox:240},onScan).catch(()=>show('Kamera tidak bisa dibuka. Izinkan akses kamera atau gunakan Input Manual.',false))}}
+function setMode(t,m){stopScan();
+ $$('#p-'+t+' .tabs button').forEach(b=>b.style.outline=b.dataset.m===m?'3px solid #14224a':'none');
+ $('#scan-'+t).classList.toggle('hide',m==='manual');$('#manual-'+t).classList.toggle('hide',m!=='manual');$('#res-'+t).innerHTML='';
+ if(m==='scan'){mode=t;scanner=new Html5Qrcode('reader-'+t);
+  scanner.start({facingMode:'environment'},{fps:10,qrbox:240},onScan).catch(()=>show(t,'Kamera tidak bisa dibuka. Izinkan akses kamera atau gunakan Input Manual.',false))}}
 function stopScan(){if(scanner){const s=scanner;scanner=null;s.stop().then(()=>s.clear()).catch(()=>{})}}
-async function onScan(txt){const n=Date.now();if(txt===last&&n-lastT<3000)return;last=txt;lastT=n;
- const j=await api('absen',{nis:txt,tipe:mode,metode:'QR'});show(j.ok?`${j.nama} (${j.kelas}) — absen ${j.tipe} ${j.jam.slice(0,5)}`:j.msg,j.ok);if(j.ok)load()}
-async function manual(){const j=await api('absen',{nis:$('#mn').value,tipe:$('#mt').value,status:$('#ms').value,metode:'Manual'});
- show(j.ok?`${j.nama} (${j.kelas}) — tersimpan`:j.msg,j.ok);if(j.ok)load()}
-function show(t,ok){$('#res').innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'✔ ':'✖ '}${t}</div>`}
+async function onScan(txt){const n=Date.now(),t=mode;if(txt===last&&n-lastT<3000)return;last=txt;lastT=n;
+ const j=await api('absen',{nis:txt,tipe:t,metode:'QR'});show(t,j.ok?`${j.nama} (${j.kelas}) — absen ${j.tipe} ${j.jam.slice(0,5)}`:j.msg,j.ok);if(j.ok)load()}
+async function manual(t){const j=await api('absen',{nis:$('#mn-'+t).value,tipe:t,status:t==='masuk'?$('#ms-masuk').value:'Hadir',metode:'Manual'});
+ show(t,j.ok?`${j.nama} (${j.kelas}) — tersimpan`:j.msg,j.ok);if(j.ok)load()}
+function show(t,x,ok){$('#res-'+t).innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'✔ ':'✖ '}${x}</div>`}
 
 /* siswa */
 async function simpanSiswa(){const v=['#fn','#fm','#fk','#fj'].map(i=>$(i).value.trim());if(!v[0]||!v[1])return alert('NISN dan nama wajib diisi');
