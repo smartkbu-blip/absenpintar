@@ -43,6 +43,8 @@ main{padding:16px 24px 32px;min-width:0}
 .pill{display:inline-block;background:#ffc93c;border-radius:30px;padding:4px 22px;font-weight:800;font-size:22px;margin:8px 0}
 .banner .sc{font-size:90px}
 .banner .sc .lg{height:130px;width:auto}
+.pie{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}#chart{width:200px;max-width:100%}
+.lgd{display:grid;gap:10px;font-weight:700;font-size:15px}.lgd div{display:flex;align-items:center;gap:10px}.lgd i{width:14px;height:14px;border-radius:50%;flex-shrink:0}.lgd b{margin-left:auto;padding-left:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 .st{display:flex;gap:12px;align-items:center;border-radius:18px;padding:16px}
 .st .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:26px;color:#fff}
@@ -109,7 +111,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
     <div class="st" style="background:#f1e6ff"><div class="ic" style="background:var(--vio)">📅</div><div><b id="s4">0%</b><span>Tingkat Kehadiran</span></div></div>
    </div>
    <div class="g2">
-    <div class="card"><h3>📊 Grafik Kehadiran <small style="color:var(--mut)">(7 hari terakhir)</small></h3><svg id="chart" viewBox="0 0 640 250" style="width:100%"></svg></div>
+    <div class="card"><h3>📊 Grafik Kehadiran <small style="color:var(--mut)">(hari ini)</small></h3><div class="pie"><svg id="chart" viewBox="0 0 200 200" role="img" aria-label="Diagram kehadiran hari ini"></svg><div id="leg"></div></div></div>
     <div class="card"><h3>⚡ Aksi Cepat</h3><div class="qa">
      <button style="background:#3b82f6" onclick="go('absen','masuk')"><span>⬚</span>Scan QR<br>Absen Masuk</button>
      <button style="background:var(--ok)" onclick="go('absen','pulang')"><span>⬚</span>Scan QR<br>Absen Pulang</button>
@@ -214,14 +216,14 @@ const hadir=(rows)=>rows.filter(r=>r[6]==='Hadir').length;
 function render(){
  const t=today(),tr=D.absensi.filter(r=>r[0]===t),tot=D.siswa.length,h=hadir(tr);
  $('#s1').textContent=tot;$('#s2').textContent=h;$('#s3').textContent=Math.max(tot-h,0);$('#s4').textContent=(tot?Math.round(h/tot*100):0)+'%';
- // grafik 7 hari
- const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return d.toLocaleDateString('en-CA',tz)});
- const pts=days.map(d=>tot?Math.round(hadir(D.absensi.filter(r=>r[0]===d))/tot*100):0);
- let g='';[0,25,50,75,100].forEach(v=>{const y=200-v*1.7;g+=`<line x1="50" x2="620" y1="${y}" y2="${y}" stroke="#e3eaf7"/><text x="42" y="${y+4}" font-size="12" text-anchor="end" fill="#64748b">${v}%</text>`});
- const xy=pts.map((v,i)=>[70+i*92,200-v*1.7]);
- g+=`<polygon points="${xy.map(p=>p.join(',')).join(' ')} 622,200 70,200" fill="#3b82f622"/><polyline points="${xy.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#3b82f6" stroke-width="3"/>`;
- xy.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#3b82f6"/><text x="${p[0]}" y="228" font-size="12" text-anchor="middle" fill="#14224a">${days[i].slice(8)}/${days[i].slice(5,7)}</text>`});
+ // diagram bulat hari ini
+ const c=x=>tr.filter(r=>r[6]===x).length,iz=c('Izin'),sk=c('Sakit'),al=Math.max(tot-h-iz-sk,0);
+ const seg=[['Hadir',h,'#16a34a'],['Izin',iz,'#3b82f6'],['Sakit',sk,'#f59e0b'],['Alpa / Belum absen',al,'#e11d48']];
+ const R=70,C=2*Math.PI*R;let off=0,g=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3eaf7" stroke-width="32"/>`;
+ if(tot)seg.forEach(x=>{if(!x[1])return;const L=x[1]/tot*C;g+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${x[2]}" stroke-width="32" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;off+=L});
+ g+=`<text x="100" y="106" text-anchor="middle" font-size="26" font-weight="800" fill="#14224a">${tot?Math.round(h/tot*100):0}%</text><text x="100" y="124" text-anchor="middle" font-size="11" fill="#64748b">hadir</text>`;
  $('#chart').innerHTML=g;
+ $('#leg').innerHTML='<div class="lgd">'+seg.map(x=>`<div><i style="background:${x[2]}"></i>${x[0]}<b>${x[1]}</b></div>`).join('')+'</div>';
  // aktivitas
  const ev=[];tr.forEach(r=>{if(r[4])ev.push([r[4],r[2],r[3],'Absen Masuk','']);if(r[5])ev.push([r[5],r[2],r[3],'Absen Pulang','p']);if(r[6]!=='Hadir')ev.push(['--:--',r[2],r[3],r[6],'x'])});
  ev.sort((a,b)=>b[0].localeCompare(a[0]));
