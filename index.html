@@ -173,14 +173,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
 <div id="print"></div>
 
 <script>
-const API='https://script.google.com/macros/s/AKfycby_jwwHxmGtTrDMsv0FGjig05nRC6rvv1mNXwPu1ETuwEuYxPfD6FRiz6Fkg4a2vqC-/exec'; // URL Web App Apps Script (berakhiran /exec)
+const API='GANTI_DENGAN_URL_WEB_APP'; // URL Web App Apps Script (berakhiran /exec)
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let tok=localStorage.getItem('tok'),D={siswa:[],absensi:[]},scanner=null,mode='masuk',last='',lastT=0;
 const tz={timeZone:'Asia/Jakarta'};
 const today=()=>new Date().toLocaleDateString('en-CA',tz);
 async function api(a,p={}){
- try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,token:tok,...p})});const j=await r.json();if(j.expired)logout();return j}
- catch(e){return{ok:false,msg:'Tidak dapat terhubung ke server. Periksa URL API & internet.'}}
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API))return{ok:false,msg:'URL API belum diisi dengan benar. Isi const API di index.html dengan URL Web App (berakhiran /exec).'};
+ let t='';
+ try{const r=await fetch(API,{method:'POST',redirect:'follow',body:JSON.stringify({a,token:tok,...p})});t=await r.text();
+  const j=JSON.parse(t);if(j.expired)logout();return j}
+ catch(e){return{ok:false,msg:t?'Server membalas bukan JSON: '+t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,160):'Gagal menghubungi server ('+e.message+'). Periksa URL API, akses "Anyone", dan koneksi internet.'}}
 }
 async function doLogin(e){e.preventDefault();$('#lb').disabled=true;$('#le').textContent='';
  const j=await api('login',{user:$('#u').value.trim(),pass:$('#p').value});$('#lb').disabled=false;
