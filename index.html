@@ -142,6 +142,15 @@ dialog::backdrop{background:#0a1a3aa6}
 .dh h3{font:800 19px 'Nunito'}.dh .btn{padding:5px 14px;background:#ffffff30}
 .db{padding:4px 12px 14px;overflow:auto;max-height:calc(82vh - 62px)}
 
+/* Login */
+body.locked aside,body.locked .col{display:none}
+#login{display:none;position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#1a56b8,#17357d);place-items:center;padding:16px}
+body.locked #login{display:grid}
+#login .card{width:min(380px,100%);padding:26px}
+#login h2{font:800 26px 'Baloo 2';color:var(--navy);text-align:center}
+#login p{text-align:center;color:var(--mute);margin:4px 0 16px}
+#login .f{max-width:none;padding:0}
+
 /* HP */
 @media(max-width:820px){
   body{display:block}
@@ -153,10 +162,27 @@ dialog::backdrop{background:#0a1a3aa6}
   main{padding-bottom:90px}
   .top{padding:0 14px}.top h1{font-size:19px}.top .r .sep,.top .adm{display:none}
 }
-@media print{aside,.top,.noprint{display:none!important}body{display:block;background:#fff}section{display:none!important}#qr{display:block!important}}
+@media print{
+  @page{size:A4;margin:10mm}
+  aside,.top,.noprint{display:none!important}
+  body{display:block;background:#fff}
+  section{display:none!important}#qr{display:block!important}
+  .qrs{grid-template-columns:repeat(3,1fr);gap:8px}
+  .qrc{border:1.5px solid #000;padding:8px;border-radius:8px}
+}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- LOGIN -->
+<div id="login"><div class="card"><form id="lf" class="cb f">
+  <h2>absenpintar</h2><p>SDN Kubang Apu · Masuk untuk melanjutkan</p>
+  <div><label for="lUser">Username</label><input id="lUser" autocomplete="username" required></div>
+  <div><label for="lPass">Kata sandi</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+  <button class="btn">Masuk</button>
+  <div id="lMsg" class="msg" style="margin-top:0"></div>
+</form></div></div>
+
 <!-- Ilustrasi anak (dipakai ulang) -->
 <svg width="0" height="0" style="position:absolute"><defs>
   <symbol id="boy" viewBox="0 0 100 140">
@@ -297,7 +323,7 @@ dialog::backdrop{background:#0a1a3aa6}
     </div>
     <div id="reader"></div>
     <div class="row" style="margin-top:14px">
-      <input id="sNis" placeholder="Atau ketik / scan NIS (scanner USB)" style="flex:1;min-width:220px">
+      <input id="sNis" placeholder="Atau ketik / scan NISN (scanner USB)" style="flex:1;min-width:220px">
       <button class="btn" id="sGo">Catat</button>
     </div>
     <div id="sMsg" class="msg"></div>
@@ -309,7 +335,7 @@ dialog::backdrop{background:#0a1a3aa6}
   <div class="ph"><h2>Data Absensi</h2><p>Lihat daftar per tanggal dan catat izin, sakit, atau alfa secara manual.</p></div>
   <div class="two">
     <div class="card"><div class="ch"><span class="l">✍️ Input Manual</span></div><div class="cb f">
-      <div><label for="mNis">Siswa</label><input id="mNis" list="dl" placeholder="Ketik nama atau NIS"><datalist id="dl"></datalist></div>
+      <div><label for="mNis">Siswa</label><input id="mNis" list="dl" placeholder="Ketik nama atau NISN"><datalist id="dl"></datalist></div>
       <div><label for="mDate">Tanggal</label><input type="date" id="mDate"></div>
       <div><label for="mStatus">Status</label><select id="mStatus"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alfa</option></select></div>
       <div><label for="mKet">Keterangan</label><input id="mKet" placeholder="Contoh: demam, surat dari orang tua"></div>
@@ -324,7 +350,7 @@ dialog::backdrop{background:#0a1a3aa6}
 
 <!-- QR -->
 <section id="qr">
-  <div class="ph noprint"><h2>Kartu QR Siswa</h2><p>QR berisi NIS dan dibuat otomatis dari sheet Siswa.</p></div>
+  <div class="ph noprint"><h2>Kartu QR Siswa</h2><p>QR berisi NISN dan dibuat otomatis dari sheet Siswa. Pilih kelas lalu cetak.</p></div>
   <div class="row noprint"><select id="qKelas"><option value="">Semua kelas</option></select><button class="btn" onclick="window.print()">Cetak kartu QR</button></div>
   <div class="qrs" id="qrs"></div>
 </section>
@@ -357,8 +383,7 @@ dialog::backdrop{background:#0a1a3aa6}
 
 <script>
 const CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbxm3YETJc5_eAn8ND9ZY7GiFIK0S0qXqULdTIHQN7nh4Yj9PcKF6hm86dKJQL19ZnQ-/exec",   // <-- tempel URL Web App Apps Script di sini
-  TOKEN: ""      // sama dengan TOKEN di Code.gs (boleh kosong)
+  API_URL: "https://script.google.com/macros/s/AKfycbwW6bUUhvlhamFNd_TvNsltMtJOsn-p1ntljziebSzs4ioUcNbtgPxziRVBKJgzQEqF/exec"   // URL Web App Apps Script
 };
 const $ = s => document.querySelector(s);
 const C = {Hadir:'#1fa75a',Izin:'#f0a020',Sakit:'#8b5cf6',Alfa:'#e5484d',Terlambat:'#0ea5a4',Total:'#2f6fd6'};
@@ -370,10 +395,16 @@ const todayStr = () => new Date(Date.now() - new Date().getTimezoneOffset()*6e4)
 const badge = st => `<span class="sb" style="--c:${C[st]}"><i>${MARK[st]}</i>${st}</span>`;
 Chart.defaults.font.family = "'Nunito',sans-serif";
 
+/* Sesi login (hilang saat tab ditutup) */
+const tk = () => { try{ return sessionStorage.getItem('tk') || ''; }catch(e){ return ''; } };
+function doLogout(){ try{ sessionStorage.removeItem('tk'); }catch(e){} location.reload(); }
+
 async function api(p){
   if(!CONFIG.API_URL){ $('#setup').style.display='block'; throw new Error('API_URL belum diisi'); }
-  const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({...p, token: CONFIG.TOKEN}));
-  const j = await r.json(); if(!j.ok) throw new Error(j.msg); return j;
+  const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({...p, token: tk()}));
+  const j = await r.json();
+  if(!j.ok){ if(j.auth) doLogout(); throw new Error(j.msg); }
+  return j;
 }
 let students = [], daily = null, trendData = [], chart, curPct = 0;
 
@@ -386,10 +417,21 @@ function go(t){
 }
 document.querySelectorAll('nav button[data-t]').forEach(b => b.onclick = () => go(b.dataset.t));
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
-$('#logout').onclick = () => { if(confirm('Keluar dari dashboard?')) location.reload(); };
+$('#logout').onclick = () => { if(confirm('Keluar dari dashboard?')) doLogout(); };
 const tick = () => $('#hDate').textContent = '📅 ' + new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 tick(); setInterval(tick, 60000);
 function setSys(ok){ ['#sys','#sys2'].forEach(id => { $(id).className = 'pill' + (ok ? '' : ' off'); $(id).textContent = ok ? 'Sistem Siap' : 'Belum terhubung'; }); }
+
+/* Login */
+$('#lf').onsubmit = async e => {
+  e.preventDefault();
+  try{
+    const r = await api({action:'login', user:$('#lUser').value.trim(), pass:$('#lPass').value});
+    try{ sessionStorage.setItem('tk', r.token); }catch(x){}
+    $('#lPass').value = ''; $('#lMsg').className = 'msg';
+    document.body.classList.remove('locked'); start();
+  }catch(x){ show($('#lMsg'), false, x.message); }
+};
 
 /* Dashboard */
 async function loadDash(){
@@ -451,9 +493,9 @@ async function loadData(){
 }
 $('#aDate').onchange = $('#aFilter').onchange = loadData;
 $('#mSave').onclick = async () => {
-  const v = $('#mNis').value.trim(), s = students.find(x => x.nis === v || `${x.nama} (${x.nis})` === v);
+  const v = $('#mNis').value.trim(), s = students.find(x => x.nisn === v || `${x.nama} (${x.nisn})` === v);
   if(!s) return show($('#mMsg'), false, 'Pilih siswa dari daftar yang muncul.');
-  try{ const r = await api({action:'manual', nis:s.nis, date:$('#mDate').value, status:$('#mStatus').value, ket:$('#mKet').value}); show($('#mMsg'), true, r.msg); $('#mNis').value=''; $('#mKet').value=''; loadData(); loadDash(); }
+  try{ const r = await api({action:'manual', nisn:s.nisn, date:$('#mDate').value, status:$('#mStatus').value, ket:$('#mKet').value}); show($('#mMsg'), true, r.msg); $('#mNis').value=''; $('#mKet').value=''; loadData(); loadDash(); }
   catch(e){ show($('#mMsg'), false, e.message); }
 };
 $('#dAlfa').onclick = async () => { if(!confirm('Tandai semua siswa yang belum tercatat pada tanggal ini sebagai Alfa?')) return;
@@ -462,8 +504,8 @@ $('#dAlfa').onclick = async () => { if(!confirm('Tandai semua siswa yang belum t
 /* Scan */
 let scanner, lastCode = '', lastAt = 0;
 function show(el, ok, text){ el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = text; }
-async function record(nis){
-  try{ const r = await api({action:'scan', nis:nis.trim(), type:$('#sType').value}); show($('#sMsg'), true, r.msg); beep(880); loadDash(); }
+async function record(nisn){
+  try{ const r = await api({action:'scan', nisn:nisn.trim(), type:$('#sType').value}); show($('#sMsg'), true, r.msg); beep(880); loadDash(); }
   catch(e){ show($('#sMsg'), false, e.message); beep(220); }
 }
 function beep(f){ try{ const c = new AudioContext(), o = c.createOscillator(); o.frequency.value = f; o.connect(c.destination); o.start(); setTimeout(()=>{o.stop();c.close()},140);}catch(e){} }
@@ -482,13 +524,13 @@ $('#sStop').onclick = stopCam;
 $('#sGo').onclick = () => { if($('#sNis').value){ record($('#sNis').value); $('#sNis').value=''; } };
 $('#sNis').onkeydown = e => { if(e.key === 'Enter') $('#sGo').click(); };
 
-/* Kartu QR */
+/* Kartu QR (otomatis dari data siswa, isi QR = NISN) */
 function drawQR(){
   const k = $('#qKelas').value, box = $('#qrs'); box.innerHTML = '';
   students.filter(s => !k || s.kelas === k).forEach(s => {
     const c = document.createElement('div'); c.className = 'qrc';
-    c.innerHTML = `<div class="sch">SDN Kubang Apu</div><div class="q"></div><b>${esc(s.nama)}</b><small>NIS ${esc(s.nis)} · Kelas ${esc(s.kelas)}</small>`;
-    box.appendChild(c); new QRCode(c.querySelector('.q'), {text:s.nis, width:128, height:128});
+    c.innerHTML = `<div class="sch">SDN Kubang Apu</div><div class="q"></div><b>${esc(s.nama)}</b><small>NISN ${esc(s.nisn)} · Kelas ${esc(s.kelas)}</small>`;
+    box.appendChild(c); new QRCode(c.querySelector('.q'), {text:s.nisn, width:128, height:128, correctLevel:QRCode.CorrectLevel.H});
   });
 }
 $('#qKelas').onchange = drawQR;
@@ -505,27 +547,30 @@ $('#rGo').onclick = async () => {
   }catch(e){ alert(e.message); }
 };
 $('#rCsv').onclick = () => {
-  const csv = ['NIS,Nama,Kelas,Hadir,Izin,Sakit,Alfa,Terlambat', ...rekapRows.map(s => [s.nis,`"${s.nama}"`,s.kelas,s.Hadir,s.Izin,s.Sakit,s.Alfa,s.Terlambat].join(','))].join('\n');
+  const csv = ['NISN,Nama,Kelas,Hadir,Izin,Sakit,Alfa,Terlambat', ...rekapRows.map(s => [`="${s.nisn}"`,`"${s.nama}"`,s.kelas,s.Hadir,s.Izin,s.Sakit,s.Alfa,s.Terlambat].join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'rekap-absensi.csv'; a.click();
 };
 
-/* Init */
-(async function(){
+/* Init (dijalankan setelah login) */
+let started = false;
+async function start(){
+  if(started) return; started = true;
   const now = new Date(), y = now.getFullYear();
   $('#aDate').value = $('#mDate').value = $('#sDate').value = todayStr();
   $('#rMonth').innerHTML = BLN.map((b,i)=>`<option value="${i+1}" ${i===now.getMonth()?'selected':''}>${b}</option>`).join('');
   $('#rYear').innerHTML = [y-2,y-1,y,y+1].map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('');
   $('#rType').onchange = () => $('#rMonth').style.display = $('#rType').value === 'y' ? 'none' : '';
-  new QRCode($('#demoQr'), {text:'SDN Kubang Apu - Absensi Digital PJOK', width:118, height:118});
+  new QRCode($('#demoQr'), {text:'SDN Kubang Apu - Absensi Pintar', width:118, height:118});
   try{
     students = (await api({action:'students'})).data;
-    $('#dl').innerHTML = students.map(s => `<option value="${esc(s.nama)} (${esc(s.nis)})">`).join('');
+    $('#dl').innerHTML = students.map(s => `<option value="${esc(s.nama)} (${esc(s.nisn)})">`).join('');
     const kelas = [...new Set(students.map(s => s.kelas))].sort();
     ['#qKelas','#rKelas'].forEach(id => $(id).insertAdjacentHTML('beforeend', kelas.map(k=>`<option>${esc(k)}</option>`).join('')));
     drawQR();
   }catch(e){ console.error(e); setSys(false); }
   loadDash(); setInterval(() => { if($('#dash').classList.contains('on')) loadDash(); }, 30000);
-})();
+}
+if(tk()){ document.body.classList.remove('locked'); start(); }
 </script>
 </body>
 </html>
