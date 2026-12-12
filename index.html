@@ -44,7 +44,8 @@ main{padding:16px 24px 32px;min-width:0}
 .banner .sc{font-size:90px}
 .banner .sc .lg{height:130px;width:auto}
 .pie{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}#chart{width:200px;max-width:100%}
-.lgd{display:grid;gap:10px;font-weight:700;font-size:15px}.lgd div{display:flex;align-items:center;gap:10px}.lgd i{width:14px;height:14px;border-radius:50%;flex-shrink:0}.lgd b{margin-left:auto;padding-left:14px}
+.lgd{display:grid;gap:4px;font-weight:700;font-size:15px}.lgd button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:7px 10px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;color:inherit;text-align:left}.lgd button:hover,.lgd button:focus-visible{background:#eef3fd;outline:0}.lgh{color:var(--mut);font-size:12px;font-weight:600;margin-top:6px;padding-left:10px}
+#mdl{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:20;padding:16px}.mb{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:460px;max-height:80vh;display:flex;flex-direction:column}.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.mh h3{margin:0}#mdB{overflow:auto}.mr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef2fb;font-weight:700}.mr small{color:var(--mut);font-weight:600}.mr:last-child{border-bottom:0}.lgd i{width:14px;height:14px;border-radius:50%;flex-shrink:0}.lgd b{margin-left:auto;padding-left:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 .st{display:flex;gap:12px;align-items:center;border-radius:18px;padding:16px}
 .st .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:26px;color:#fff}
@@ -99,7 +100,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
    <button data-p="siswa">👥 Data Siswa</button>
    <button data-p="lap">📄 Laporan</button>
    <button data-p="rekap">📈 Rekap</button>
-   <button data-p="set">⚙️ Pengaturan</button>
    <hr><button onclick="logout()">🚪 Logout</button>
   </nav>
  </aside>
@@ -110,8 +110,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
    <div class="banner"><div><i>Selamat Datang di</i><h1>Absensi Digital</h1><div class="pill">SDN Kubang Apu</div><div><i style="font-size:16px">Disiplin Absen, Wujudkan Sekolah yang Lebih Baik</i></div></div><div class="sc"><img class="lg" alt="Logo SDN Kubang Apu"></div></div>
    <div class="stats">
     <div class="st" style="background:#e3eeff"><div class="ic" style="background:#3b82f6">👥</div><div><b id="s1">0</b><span>Total Siswa</span></div></div>
-    <div class="st" style="background:#e1f6e6"><div class="ic" style="background:var(--ok)">✔</div><div><b id="s2">0</b><span>Hadir Hari Ini</span></div></div>
-    <div class="st" style="background:#ffe6eb"><div class="ic" style="background:var(--bad)">✖</div><div><b id="s3">0</b><span>Tidak Hadir</span></div></div>
+    <div class="st" style="background:#e1f6e6;cursor:pointer" onclick="detail('Hadir')"><div class="ic" style="background:var(--ok)">✔</div><div><b id="s2">0</b><span>Hadir Hari Ini</span></div></div>
+    <div class="st" style="background:#ffe6eb;cursor:pointer" onclick="detail('Alpa')"><div class="ic" style="background:var(--bad)">✖</div><div><b id="s3">0</b><span>Tidak Hadir</span></div></div>
     <div class="st" style="background:#f1e6ff"><div class="ic" style="background:var(--vio)">📅</div><div><b id="s4">0%</b><span>Tingkat Kehadiran</span></div></div>
    </div>
    <div class="g2">
@@ -189,14 +189,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;t
    <p id="ri" style="margin-bottom:8px;font-weight:700"></p>
    <div class="tw"><table><thead id="rh"></thead><tbody id="rbd"></tbody></table></div>
   </section>
-
-  <section id="p-set" class="hide card" style="max-width:440px">
-   <h3>Pengaturan</h3><p style="margin-bottom:12px">Masuk sebagai <b id="who"></b></p>
-   <input class="in" id="sl" type="password" placeholder="Kata sandi lama"><input class="in" id="sb" type="password" placeholder="Kata sandi baru (min. 6 karakter)">
-   <button class="btn" onclick="gantiSandi()">Ganti kata sandi</button><div class="err" id="se"></div>
-  </section>
  </main>
 </div>
+<div id="mdl" class="hide" onclick="if(event.target===this)tutup()"><div class="mb" role="dialog" aria-modal="true"><div class="mh"><h3 id="mdT"></h3><button class="btn w" onclick="tutup()" aria-label="Tutup">✕</button></div><div id="mdB"></div></div></div>
 <div id="print"></div>
 
 <script>
@@ -220,7 +215,7 @@ async function doLogin(e){e.preventDefault();$('#lb').disabled=true;$('#le').tex
  tok=j.token;localStorage.setItem('tok',tok);localStorage.setItem('nama',j.nama);start();return false}
 function logout(){localStorage.removeItem('tok');tok=null;stopScan();$('#app').classList.add('hide');$('#login').classList.remove('hide')}
 async function start(){
- $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=localStorage.getItem('nama')||'';
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');
  await load()}
 async function load(){const j=await api('data');if(j.ok){D=j;render()}}
 setInterval(()=>{const n=new Date();$('#tgl').textContent='📅 '+n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',...tz});$('#jam').textContent='🕒 '+n.toLocaleTimeString('id-ID',{...tz,hour12:false}).replace(/\./g,':')},1000);
@@ -239,11 +234,14 @@ function render(){
  // diagram bulat hari ini
  const c=x=>tr.filter(r=>r[6]===x).length,iz=c('Izin'),sk=c('Sakit'),al=Math.max(tot-h-iz-sk,0);
  const seg=[['Hadir',h,'#16a34a'],['Izin',iz,'#3b82f6'],['Sakit',sk,'#f59e0b'],['Alpa / Belum absen',al,'#e11d48']];
+ const ada=new Set(tr.filter(r=>['Hadir','Izin','Sakit'].includes(r[6])).map(r=>r[1])),rec=new Set(tr.map(r=>r[1])),pr=st=>tr.filter(r=>r[6]===st).map(r=>[r[2],r[3],r[4]?'Masuk '+r[4].slice(0,5)+(r[5]?' • Pulang '+r[5].slice(0,5):''):'']);
+ window._grp={Hadir:pr('Hadir'),Izin:pr('Izin'),Sakit:pr('Sakit'),Alpa:D.siswa.filter(x=>!ada.has(x[0])).map(x=>[x[1],x[2],rec.has(x[0])?'Alpa':'Belum absen'])};
+ const key=['Hadir','Izin','Sakit','Alpa'];
  const R=70,C=2*Math.PI*R;let off=0,g=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3eaf7" stroke-width="32"/>`;
  if(tot)seg.forEach(x=>{if(!x[1])return;const L=x[1]/tot*C;g+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${x[2]}" stroke-width="32" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;off+=L});
  g+=`<text x="100" y="106" text-anchor="middle" font-size="26" font-weight="800" fill="#14224a">${tot?Math.round(h/tot*100):0}%</text><text x="100" y="124" text-anchor="middle" font-size="11" fill="#64748b">hadir</text>`;
  $('#chart').innerHTML=g;
- $('#leg').innerHTML='<div class="lgd">'+seg.map(x=>`<div><i style="background:${x[2]}"></i>${x[0]}<b>${x[1]}</b></div>`).join('')+'</div>';
+ $('#leg').innerHTML='<div class="lgd">'+seg.map((x,i)=>`<button onclick="detail('${key[i]}')"><i style="background:${x[2]}"></i>${x[0]}<b>${x[1]}</b></button>`).join('')+'<div class="lgh">Klik untuk melihat nama siswa</div></div>';
  // aktivitas (masuk & pulang dipisah)
  const sa={Izin:'k',Sakit:'p',Alpa:'x'};
  const am=tr.filter(r=>r[4]||r[6]!=='Hadir').sort((x,y)=>(y[4]||'').localeCompare(x[4]||'')).slice(0,5);
@@ -272,6 +270,15 @@ async function onScan(txt){const n=Date.now(),t=mode;if(txt===last&&n-lastT<3000
 async function manual(t){const j=await api('absen',{nis:$('#mn-'+t).value,tipe:t,status:t==='masuk'?$('#ms-masuk').value:'Hadir',metode:'Manual'});
  show(t,j.ok?`${j.nama} (${j.kelas}) — tersimpan`:j.msg,j.ok);if(j.ok)load()}
 function show(t,x,ok){$('#res-'+t).innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'✔ ':'✖ '}${x}</div>`}
+
+/* detail nama siswa */
+function detail(k){const T={Hadir:'✔ Siswa Hadir',Izin:'📝 Siswa Izin',Sakit:'🤒 Siswa Sakit',Alpa:'✖ Alpa / Belum Absen'};
+ const l=[...((window._grp||{})[k]||[])].sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0]));
+ $('#mdT').textContent=T[k]+' ('+l.length+')';
+ $('#mdB').innerHTML=l.map((x,i)=>`<div class="mr"><span>${i+1}.</span><span>${x[0]} <span class="tag k">Kelas ${x[1]}</span></span><small>${x[2]}</small></div>`).join('')||'<p style="color:var(--mut)">Tidak ada siswa.</p>';
+ $('#mdl').classList.remove('hide')}
+function tutup(){$('#mdl').classList.add('hide')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
 
 /* siswa */
 async function simpanSiswa(){const v=['#fn','#fm','#fk','#fj'].map(i=>$(i).value.trim());if(!v[0]||!v[1])return alert('NISN dan nama wajib diisi');
@@ -316,10 +323,6 @@ async function rekap(){
  $('#rh').innerHTML='<tr>'+head.map(x=>`<th>${x}</th>`).join('')+'</tr>';
  $('#rbd').innerHTML=body.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">Tidak ada data siswa.</td></tr>`}
 function csvRekap(){if(window._rk)dl(_rk.head,_rk.body,_rk.n+'.csv');else alert('Tampilkan rekap dulu')}
-
-/* pengaturan */
-async function gantiSandi(){const b=$('#sb').value;if(b.length<6){$('#se').textContent='Kata sandi baru minimal 6 karakter';return}
- const j=await api('gantiSandi',{lama:$('#sl').value,baru:b});$('#se').style.color=j.ok?'var(--ok)':'var(--bad)';$('#se').textContent=j.ok?'Kata sandi berhasil diganti':j.msg;if(j.ok){$('#sl').value=$('#sb').value=''}}
 
 if(tok)start();
 </script>
